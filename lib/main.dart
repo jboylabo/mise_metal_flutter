@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:material_ui/material_ui.dart';
@@ -57,7 +56,6 @@ class _RubiksCubePageState extends State<RubiksCubePage> {
   @override
   void initState() {
     super.initState();
-    Timer.periodic(const Duration(seconds: 1), (t) => debugPrint('[DIAG] heartbeat ${t.tick}'));
     _lifecycleListener = AppLifecycleListener(
       // バックグラウンドでは描画ループを止め、復帰時はユーザーの一時停止状態に戻す
       onHide: () => _bridge?.pause(),
@@ -212,29 +210,40 @@ class _ControlPanel extends StatelessWidget {
               const SizedBox(width: 8),
               Text('回転スピード', style: theme.textTheme.titleMedium),
               const Spacer(),
-              Text(
-                '×${speed.toStringAsFixed(1)}',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontFeatures: const [FontFeature.tabularFigures()],
+              Semantics(
+                identifier: 'speed-value',
+                child: Text(
+                  '×${speed.toStringAsFixed(1)}',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
             ],
           ),
-          Slider(
-            value: speed,
-            min: 0,
-            max: 5,
-            divisions: 50,
-            label: '×${speed.toStringAsFixed(1)}',
-            onChanged: enabled ? onSpeedChanged : null,
+          Semantics(
+            identifier: 'speed-slider',
+            child: Slider(
+              value: speed,
+              min: 0,
+              max: 5,
+              divisions: 50,
+              label: '×${speed.toStringAsFixed(1)}',
+              onChanged: enabled ? onSpeedChanged : null,
+            ),
           ),
           const SizedBox(height: 8),
           SizedBox(
             width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: enabled ? onTogglePause : null,
-              icon: Icon(paused ? Icons.play_arrow : Icons.pause),
-              label: Text(paused ? '再開' : '一時停止'),
+            child: MergeSemantics(
+              child: Semantics(
+                identifier: 'pause-button',
+                child: FilledButton.icon(
+                  onPressed: enabled ? onTogglePause : null,
+                  icon: Icon(paused ? Icons.play_arrow : Icons.pause),
+                  label: Text(paused ? '再開' : '一時停止'),
+                ),
+              ),
             ),
           ),
         ],
