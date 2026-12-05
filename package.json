@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "e2e": "^0.26.1"
+  },
+  "scripts": {
+    "test:e2e": "e2e run"
+  }
+}
